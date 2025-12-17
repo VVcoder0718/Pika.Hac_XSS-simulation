@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pika.Hac | XSS Simulation Lab</title>
+    <style>
+        :root {
+            --bg1: #0b0f2a;
+            --bg2: #3a0f6b;
+            --card: #1a1440;
+            --accent: #7cf5ff;
+            --danger: #ff4d4d;
+            --success: #4dff88;
+            --text: #eef1ff;
+            --muted: #b5bddb;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            color: var(--text);
+        }
+
+        header {
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(10px)
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 22px
+        }
+
+        .badge {
+            background: #2e1a5e;
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 24px 80px
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin: 0
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 760px;
+            margin: 12px auto
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 22px;
+            padding: 24px
+        }
+
+        .card h2 {
+            margin-top: 0
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px
+        }
+
+        .search input {
+            flex: 1;
+            background: #120f2e;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: var(--text)
+        }
+
+        .search button {
+            border: 0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-weight: 800;
+            cursor: pointer
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white
+        }
+
+        .btn-safe {
+            background: var(--success);
+            color: #062b15
+        }
+
+        .hint {
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .hint code {
+            color: var(--accent)
+        }
+
+        /* shake */
+        @keyframes shake {
+            0% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-3px)
+            }
+
+            50% {
+                transform: translateX(3px)
+            }
+
+            75% {
+                transform: translateX(-2px)
+            }
+
+            100% {
+                transform: translateX(0)
+            }
+        }
+
+        .shake {
+            animation: shake .45s ease-in-out
+        }
+
+        /* cinematic background */
+        .binary-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 998;
+            display: none;
+            background: radial-gradient(circle at center, rgba(255, 0, 0, .25), rgba(0, 0, 0, .9));
+            animation: pulseBg 1.2s infinite alternate;
+        }
+
+        @keyframes pulseBg {
+            from {
+                opacity: .6
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .binary {
+            position: absolute;
+            color: #ff4d4d;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 77, 77, .8);
+            animation: fall linear infinite
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh);
+                opacity: 0
+            }
+
+            10% {
+                opacity: 1
+            }
+
+            100% {
+                transform: translateY(120vh);
+                opacity: 0
+            }
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 997;
+            display: none;
+            background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, .9) 85%);
+            animation: vPulse 1.2s infinite alternate;
+        }
+
+        @keyframes vPulse {
+            from {
+                opacity: .5
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 997;
+            display: none;
+            background: repeating-linear-gradient(0deg,
+                    rgba(255, 0, 0, .1),
+                    rgba(255, 0, 0, .1) 1px,
+                    transparent 1px,
+                    transparent 3px);
+            animation: glitchMove .4s infinite linear;
+        }
+
+        @keyframes glitchMove {
+            from {
+                background-position: 0 0
+            }
+
+            to {
+                background-position: 0 6px
+            }
+        }
+
+        /* modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999
+        }
+
+        .modal-box {
+            max-width: 520px;
+            background: #120f2e;
+            border-radius: 22px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, .18)
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: var(--danger)
+        }
+
+        pre {
+            background: #0a0820;
+            padding: 14px;
+            border-radius: 12px;
+            color: #ffd166;
+            overflow: auto
+        }
+
+        .modal-box ul {
+            color: var(--muted)
+        }
+
+        .close-btn {
+            margin-top: 14px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 0;
+            background: var(--accent);
+            font-weight: 800
+        }
+
+        footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 10px 18px;
+            font-size: 13px;
+            color: var(--muted);
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: space-between
+        }
+    </style>
+
+    <!-- JS loaded BEFORE body usage -->
+    <script>
+        function looksLikeXSS(v) {
+            return /<\s*script|on\w+\s*=|javascript:|alert\s*\(/i.test(v);
+        }
+
+        function playAlertSound() {
+            const audio = document.getElementById('alertSound');
+            if (!audio) return;
+            audio.currentTime = 0;
+            audio.play().catch(() => { });
+        }
+
+        let binaryInterval;
+
+        function startBinary() {
+            const binaryBg = document.getElementById('binaryBg');
+            const vignette = document.getElementById('vignette');
+            const glitch = document.getElementById('glitch');
+
+            binaryBg.style.display = 'block';
+            vignette.style.display = 'block';
+            glitch.style.display = 'block';
+
+            binaryBg.innerHTML = '';
+            binaryInterval = setInterval(() => {
+                const b = document.createElement('div');
+                b.className = 'binary';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+                b.textContent = Math.random() > 0.5 ? '0' : '1';
+                binaryBg.appendChild(b);
+                setTimeout(() => b.remove(), 3000);
+            }, 40);
+        }
+
+        function stopBinary() {
+            clearInterval(binaryInterval);
+            document.getElementById('binaryBg').style.display = 'none';
+            document.getElementById('binaryBg').innerHTML = '';
+            document.getElementById('vignette').style.display = 'none';
+            document.getElementById('glitch').style.display = 'none';
+        }
+
+        function vulnSearch() {
+            const val = document.getElementById('vulnInput').value;
+            if (looksLikeXSS(val)) {
+                document.getElementById('payload').textContent = val;
+                const modal = document.getElementById('modal');
+                const box = modal.querySelector('.modal-box');
+                modal.style.display = 'flex';
+                box.classList.remove('shake');
+                void box.offsetWidth;
+                box.classList.add('shake');
+                startBinary();
+                playAlertSound();
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = 'none';
+
+            // cinematic calm-down sequence
+            const binaryBg = document.getElementById('binaryBg');
+            const vignette = document.getElementById('vignette');
+            const glitch = document.getElementById('glitch');
+
+            binaryBg.style.transition = 'opacity 1.2s ease';
+            vignette.style.transition = 'opacity 1.2s ease';
+            glitch.style.transition = 'opacity 1.2s ease';
+
+            binaryBg.style.opacity = '0';
+            vignette.style.opacity = '0';
+            glitch.style.opacity = '0';
+
+            setTimeout(() => {
+                stopBinary();
+                binaryBg.style.opacity = '';
+                vignette.style.opacity = '';
+                glitch.style.opacity = '';
+            }, 1200);
+        }
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Pika.Hac XSS Simulation</div>
+        <div class="badge">Educational Demo</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>XSS Payload Simulation Lab</h1>
+            <p>Replicated from Figma. Payloads are <b>detected and simulated</b> — never executed. Safe to host
+                publicly.</p>
+        </section>
+
+        <section class="grid">
+            <div class="card">
+                <h2 style="color:var(--danger)">Vulnerable Search</h2>
+                <p class="hint">Try entering common XSS payloads.</p>
+                <div class="search">
+                    <input id="vulnInput" placeholder="Search (try XSS payload)…" />
+                    <button class="btn-danger" onclick="vulnSearch()">Search</button>
+                </div>
+                <div class="hint">
+                    Examples:<br><code>&lt;script&gt;alert(1)&lt;/script&gt;</code><br><code>&lt;img src=x onerror=alert(1)&gt;</code>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="color:var(--success)">Protected Search</h2>
+                <p class="hint">This input is sanitized and protected.</p>
+                <div class="search">
+                    <input id="safeInput" placeholder="Search (protected)…" />
+                    <button class="btn-safe" type="button">Search</button>
+                </div>
+                <div class="hint">Protections: Input sanitization, encoding, CSP</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>⚠ Educational simulation only</div>
+        <div>© Pika.Hac</div>
+    </footer>
+
+    <audio id="alertSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
+            type="audio/wav">
+    </audio>
+
+    <div class="binary-bg" id="binaryBg"></div>
+    <div class="vignette" id="vignette"></div>
+    <div class="glitch-overlay" id="glitch"></div>
+
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <h3>🚨 XSS Payload Detected</h3>
+            <p style="color:var(--muted)">Detected payload:</p>
+            <pre id="payload"></pre>
+            <p style="color:var(--muted)">In a real vulnerable application, this payload could:</p>
+            <ul>
+                <li>Steal session cookies</li>
+                <li>Redirect users</li>
+                <li>Modify page content</li>
+            </ul>
+            <button class="close-btn" onclick="closeModal()">Understood</button>
+        </div>
+    </div>
+
+</body>
+
+</html>
